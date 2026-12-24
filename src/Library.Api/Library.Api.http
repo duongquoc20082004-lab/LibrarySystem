@@ -1,0 +1,13 @@
+@host = http://localhost:5080
+
+### Danh sách sách
+GET {{host}}/books
+
+### Tìm theo tên sách hoặc tác giả
+GET {{host}}/books?search=martin
+
+### Chi tiết và số bản khả dụng
+GET {{host}}/books/1
+
+### Sách không tồn tại (404)
+GET {{host}}/books/999
