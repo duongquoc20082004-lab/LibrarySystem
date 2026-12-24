@@ -2,9 +2,18 @@
 
 ## Cần cài
 - [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0)
+- Docker Desktop (chạy PostgreSQL)
 - VS Code, extension **C# Dev Kit** (và **REST Client** để chạy file `.http`)
 
 ## Chạy trên VS Code
+Mở Docker Desktop và khởi động database trước:
+
+```bash
+docker compose up -d
+```
+
+Bảng và dữ liệu mẫu được tạo tự động khi API chạy lần đầu. Muốn xóa sạch dữ liệu: `docker compose down -v`.
+
 1. **File > Open Folder** và chọn thư mục `LibrarySystem` (thư mục chứa README này).
 2. Nhấn **F5** (chọn cấu hình *Library API*). Trình duyệt mở `http://localhost:5080/books`.
 
@@ -25,12 +34,13 @@ Gọi thử API bằng file `src/Library.Api/Library.Api.http`.
 ## Cấu trúc
 ```text
 src/Library.Core   Model và interface dùng chung (Worker sẽ dùng lại)
+src/Library.Data   EF Core, PostgreSQL, dữ liệu mẫu
 src/Library.Api    Minimal API
 ```
 
 ## Lộ trình (mỗi giai đoạn một commit)
 - [x] 1. Khung solution, model, tra cứu sách (dữ liệu trong bộ nhớ)
-- [ ] 2. PostgreSQL, EF Core, dữ liệu mẫu
+- [x] 2. PostgreSQL, EF Core, dữ liệu mẫu
 - [ ] 3. API đặt mượn và tra cứu yêu cầu (trạng thái `Pending`)
 - [ ] 4. RabbitMQ và Reservation Worker (`Reserved` / `Rejected`)
 - [ ] 5. Mượn, trả sách; retry, dead-letter queue, xử lý trùng, phục hồi khi lỗi

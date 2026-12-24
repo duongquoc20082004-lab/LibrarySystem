@@ -1,12 +1,16 @@
-using Library.Api.Data;
 using Library.Api.Endpoints;
-using Library.Core.Repositories;
+using Library.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton<IBookRepository, InMemoryBookRepository>();
+var connectionString = builder.Configuration.GetConnectionString("Library")
+    ?? throw new InvalidOperationException("Thiếu cấu hình ConnectionStrings:Library");
+
+builder.Services.AddLibraryData(connectionString);
 
 var app = builder.Build();
+
+await app.Services.InitializeLibraryDatabaseAsync(app.Logger);
 
 app.MapGet("/", () => "Library API đang chạy. Thử GET /books");
 app.MapBookEndpoints();

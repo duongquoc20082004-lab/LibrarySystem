@@ -2,5 +2,6 @@
   <Folder Name="/src/">
     <Project Path="src/Library.Api/Library.Api.csproj" />
     <Project Path="src/Library.Core/Library.Core.csproj" />
+    <Project Path="src/Library.Data/Library.Data.csproj" />
   </Folder>
 </Solution>
