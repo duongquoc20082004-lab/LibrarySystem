@@ -12,6 +12,7 @@ public static class DependencyInjection
         services.AddDbContext<LibraryDbContext>(options =>
             options.UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure()));
         services.AddScoped<IBookRepository, BookRepository>();
+        services.AddScoped<IReservationRepository, ReservationRepository>();
         return services;
     }
 

@@ -11,3 +11,28 @@ GET {{host}}/books/1
 
 ### Sách không tồn tại (404)
 GET {{host}}/books/999
+
+### Gửi yêu cầu đặt mượn (202, Pending)
+# @name datMuon
+POST {{host}}/reservations
+Content-Type: application/json
+
+{ "userId": 1, "bookId": 1 }
+
+### Xem trạng thái yêu cầu vừa gửi (chạy request "datMuon" trước)
+GET {{host}}/reservations/{{datMuon.response.body.$.id}}
+
+### Các yêu cầu của một người dùng
+GET {{host}}/reservations?userId=1
+
+### Người dùng không tồn tại (404)
+POST {{host}}/reservations
+Content-Type: application/json
+
+{ "userId": 99, "bookId": 1 }
+
+### Thiếu bookId (400)
+POST {{host}}/reservations
+Content-Type: application/json
+
+{ "userId": 1 }

@@ -1,6 +1,5 @@
 namespace Library.Core.Models;
 
-// Được sử dụng từ giai đoạn 3.
 public class Reservation
 {
     public Guid Id { get; init; } = Guid.NewGuid();
