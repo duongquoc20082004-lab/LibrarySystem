@@ -3,5 +3,7 @@
     <Project Path="src/Library.Api/Library.Api.csproj" />
     <Project Path="src/Library.Core/Library.Core.csproj" />
     <Project Path="src/Library.Data/Library.Data.csproj" />
+    <Project Path="src/Library.Messaging/Library.Messaging.csproj" />
+    <Project Path="src/Library.Worker/Library.Worker.csproj" />
   </Folder>
 </Solution>

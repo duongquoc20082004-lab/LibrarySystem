@@ -12,6 +12,9 @@ public interface IReservationRepository
     /// </summary>
     Task<bool> TryAddAsync(Reservation reservation, CancellationToken cancellationToken);
 
+    /// <summary>Xóa yêu cầu nếu vẫn còn Pending. Trả về false nếu nó đã được xử lý.</summary>
+    Task<bool> DeleteIfPendingAsync(Guid id, CancellationToken cancellationToken);
+
     Task<Reservation?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Reservation>> GetByUserAsync(int userId, CancellationToken cancellationToken);

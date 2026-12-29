@@ -18,6 +18,26 @@
         "pattern": "Now listening on:\\s+(https?://\\S+)",
         "uriFormat": "%s/books"
       }
+    },
+    {
+      "name": "Reservation Worker",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Library.Worker/bin/Debug/net10.0/Library.Worker.dll",
+      "cwd": "${workspaceFolder}/src/Library.Worker",
+      "console": "internalConsole",
+      "env": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "API + Worker",
+      "configurations": ["Library API", "Reservation Worker"],
+      "preLaunchTask": "build",
+      "stopAll": true
     }
   ]
 }

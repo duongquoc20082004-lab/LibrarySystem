@@ -1,4 +1,5 @@
 using Library.Api.Contracts;
+using Library.Core.Messaging;
 using Library.Core.Models;
 using Library.Core.Repositories;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -18,15 +19,17 @@ public static class ReservationEndpoints
 
     // POST /reservations
     // Trả về 202 Accepted: yêu cầu mới chỉ được tiếp nhận. Việc giữ sách
-    // (hoặc từ chối khi hết sách) do Reservation Worker xử lý sau.
+    // (hoặc từ chối khi hết sách) do Reservation Worker xử lý sau, qua RabbitMQ.
     private static async Task<Results<
         Accepted<ReservationResponse>,
         BadRequest<ProblemMessage>,
         NotFound<ProblemMessage>,
-        Conflict<ProblemMessage>>> CreateReservation(
+        Conflict<ProblemMessage>,
+        JsonHttpResult<ProblemMessage>>> CreateReservation(
         CreateReservationRequest request,
         IReservationRepository reservations,
         IBookRepository books,
+        IReservationPublisher publisher,
         ILoggerFactory loggerFactory,
         CancellationToken cancellationToken)
     {
@@ -56,6 +59,26 @@ public static class ReservationEndpoints
             logger.LogWarning("Người dùng {UserId} đã có yêu cầu còn hiệu lực cho sách {BookId}",
                 request.UserId, request.BookId);
             return TypedResults.Conflict(new ProblemMessage("Bạn đã có một yêu cầu còn hiệu lực cho cuốn sách này"));
+        }
+
+        try
+        {
+            // Không dùng token của request: yêu cầu đã được lưu, client ngắt kết nối
+            // cũng không được bỏ dở việc gửi message.
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            await publisher.PublishAsync(new ReservationRequested(reservation.Id), timeout.Token);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Không gửi được yêu cầu {ReservationId} tới RabbitMQ", reservation.Id);
+
+            // Bỏ yêu cầu chưa gửi được, để người dùng đặt lại mà không bị báo trùng.
+            if (await reservations.DeleteIfPendingAsync(reservation.Id, CancellationToken.None))
+            {
+                return TypedResults.Json(
+                    new ProblemMessage("Hệ thống đang bận, vui lòng thử lại sau"),
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
         }
 
         logger.LogInformation("Đã nhận yêu cầu {ReservationId}: người dùng {UserId}, sách {BookId}",

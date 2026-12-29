@@ -1,3 +1,4 @@
+using Library.Core.Processing;
 using Library.Core.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +14,7 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure()));
         services.AddScoped<IBookRepository, BookRepository>();
         services.AddScoped<IReservationRepository, ReservationRepository>();
+        services.AddScoped<IReservationProcessor, ReservationProcessor>();
         return services;
     }
 

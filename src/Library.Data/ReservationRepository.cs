@@ -30,6 +30,11 @@ public class ReservationRepository(LibraryDbContext db) : IReservationRepository
         }
     }
 
+    public async Task<bool> DeleteIfPendingAsync(Guid id, CancellationToken cancellationToken) =>
+        await db.Reservations
+            .Where(r => r.Id == id && r.Status == ReservationStatus.Pending)
+            .ExecuteDeleteAsync(cancellationToken) > 0;
+
     public Task<Reservation?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
         db.Reservations.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
 

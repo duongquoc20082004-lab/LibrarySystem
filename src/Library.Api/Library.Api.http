@@ -36,3 +36,13 @@ POST {{host}}/reservations
 Content-Type: application/json
 
 { "userId": 1 }
+
+### Sách đã hết (bookId 5): 202, sau đó chuyển thành Rejected
+# @name hetSach
+POST {{host}}/reservations
+Content-Type: application/json
+
+{ "userId": 2, "bookId": 5 }
+
+### Trạng thái của yêu cầu hết sách (chạy request "hetSach" trước)
+GET {{host}}/reservations/{{hetSach.response.body.$.id}}
